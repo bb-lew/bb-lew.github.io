@@ -1,7 +1,7 @@
 (() => {
 const S = window.SHOP, C = S.config, $ = id => document.getElementById(id);
 const E = Object.fromEntries(S.enchants.map(e => [e.id, e]));
-const CLASSES = {warrior:['Warrior','#C69B6D'],paladin:['Paladin','#F48CBA'],hunter:['Hunter','#AAD372'],rogue:['Rogue','#FFF468'],priest:['Priest','#F0F0F0'],shaman:['Shaman','#4DA3FF'],mage:['Mage','#3FC7EB'],warlock:['Warlock','#A3A4FF'],druid:['Druid','#FF9238']};
+const CLASSES = {warrior:['Warrior','light-dark(#8a5a2b,#C69B6D)'],paladin:['Paladin','light-dark(#b5316d,#F48CBA)'],hunter:['Hunter','light-dark(#47730f,#AAD372)'],rogue:['Rogue','light-dark(#756200,#FFF468)'],priest:['Priest','light-dark(#555555,#F0F0F0)'],shaman:['Shaman','light-dark(#0f62c4,#4DA3FF)'],mage:['Mage','light-dark(#0a6d8a,#3FC7EB)'],warlock:['Warlock','light-dark(#5656c9,#A3A4FF)'],druid:['Druid','light-dark(#ad4d00,#FF9238)']};
 const SLOTS = [['Weapon','Weapon'],['2H Weapon','Two-handed weapon'],['Off-Hand','Off-hand'],['Shield','Shield'],['Necklace','Neck'],['Cloak','Cloak'],['Chest','Chest'],['Bracer','Bracers'],['Gloves','Gloves'],['Boots','Boots']];
 const TAG = {P:'Best pick',A:'Alternative',L:'Leveling'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -49,10 +49,10 @@ function row(e, role) {
 }
 
 function render() {
-  $('classes').innerHTML = `<button type="button" data-cls="" aria-pressed="${!view.cls}" style="--c:#c9a2ff">All enchants</button>` +
+  $('classes').innerHTML = `<button type="button" data-cls="" aria-pressed="${!view.cls}" style="--c:var(--ink)">All enchants</button>` +
     Object.entries(CLASSES).map(([k, [n, c]]) => `<button type="button" data-cls="${k}" aria-pressed="${view.cls === k}" style="--c:${c}">${n}</button>`).join('');
   $('specs').innerHTML = view.cls ? SPECS.filter(s => s.cls === view.cls).map(s => `<button type="button" data-spec="${s.slug}" aria-pressed="${s === view.spec}">${esc(s.label)}</button>`).join('') : '';
-  document.documentElement.style.setProperty('--cc', view.cls ? CLASSES[view.cls][1] : '#c9a2ff');
+  document.documentElement.style.setProperty('--cc', view.cls ? CLASSES[view.cls][1] : 'var(--ink)');
   const sp = view.spec, rank = {P:0, A:1, L:2};
   let head, list;
   if (sp) {
@@ -136,6 +136,11 @@ $('cart').addEventListener('click', ev => {
 $('cartbar').addEventListener('click', () => { $('cartbar').setAttribute('aria-expanded', $('cart').classList.toggle('open')); });
 addEventListener('hashchange', () => { readHash(); render(); });
 
+const dark = matchMedia('(prefers-color-scheme:dark)'), root = document.documentElement;
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : dark.matches;
+const themeLabel = () => { $('theme').textContent = isDark() ? 'Light mode' : 'Dark mode'; };
+$('theme').addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('enchant-shop-theme', root.dataset.theme); } catch (e) {} themeLabel(); });
+dark.addEventListener('change', themeLabel); themeLabel();
 $('title').textContent = `${C.name}'s enchants`;
 $('lede').textContent = `Pick your class to see the recommended enchants I can do, add what you want, and get a shopping list with material prices. WoW Forever, ${C.region} ${C.realm}, ${C.faction}.`;
 $('foot').innerHTML = `<p>Enchants last updated ${date(S.updated * 1000)}. Material prices are the lowest Auction House buyouts on ${date(S.pricesAt * 1000, true)}, from TradeSkillMaster. They change all the time, so treat them as an indication.</p><p>Recommendations come from Wowhead's WoW Forever class guides, read on ${date(S.guidesRead)}. This is a player's own page. It isn't affiliated with Blizzard, Wowhead or TradeSkillMaster.</p>`;
