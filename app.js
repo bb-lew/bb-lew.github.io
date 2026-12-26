@@ -141,6 +141,9 @@ const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : dark.m
 const themeLabel = () => { $('theme').textContent = isDark() ? 'Light mode' : 'Dark mode'; };
 $('theme').addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('enchant-shop-theme', root.dataset.theme); } catch (e) {} themeLabel(); });
 dark.addEventListener('change', themeLabel); themeLabel();
+const tips = $('tips');
+$('tipopen').addEventListener('click', () => tips.showModal());
+tips.addEventListener('click', ev => { if (ev.target === tips || ev.target.closest('[data-close]')) tips.close(); });
 $('title').textContent = `${C.name}'s enchants`;
 $('lede').textContent = `Pick your class to see the recommended enchants I can do, add what you want, and get a shopping list with material prices. WoW Forever, ${C.region} ${C.realm}, ${C.faction}.`;
 $('foot').innerHTML = `<p>Enchants last updated ${date(S.updated * 1000)}. Material prices are the lowest Auction House buyouts on ${date(S.pricesAt * 1000, true)}, from TradeSkillMaster. They change all the time, so treat them as an indication.</p><p>Recommendations come from Wowhead's WoW Forever class guides, read on ${date(S.guidesRead)}. This is a player's own page. It isn't affiliated with Blizzard, Wowhead or TradeSkillMaster.</p>`;

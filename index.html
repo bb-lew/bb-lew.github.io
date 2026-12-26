@@ -17,6 +17,7 @@
     <div>
       <h1 id="title"></h1>
       <p id="lede"></p>
+      <button id="tipopen" type="button" aria-haspopup="dialog">New players check this / Tipping culture</button>
     </div>
     <button id="theme" type="button"></button>
   </div>
@@ -34,6 +35,35 @@
 </div>
 <button id="cartbar" type="button" aria-expanded="false" aria-controls="cart"></button>
 <footer><div class="wrap" id="foot"></div></footer>
+<dialog id="tips" aria-labelledby="tipstitle">
+  <div class="dh"><h2 id="tipstitle">Tipping culture</h2><button type="button" data-close>Close</button></div>
+  <div class="db">
+    <p><b>New here? The short version:</b> you bring the materials, the enchanter does the enchant, and you give a tip for the service.</p>
+    <h3>How it works</h3>
+    <ol>
+      <li>Pick your enchants on this page and buy the materials on the shopping list.</li>
+      <li>Whisper me and we meet up in a city.</li>
+      <li>Open a trade with me. Put the materials in the normal slots, your tip in the money field, and the item you want enchanted in the bottom slot that says "Will not be traded". You keep your item.</li>
+    </ol>
+    <h3>Why tip?</h3>
+    <p>The materials only cover the enchant itself. The enchanter earns nothing from them. Your tip is what pays for the recipes, and good recipes are expensive or very rare:</p>
+    <table>
+      <thead><tr><th>Recipe</th><th>What it takes to get it</th></tr></thead>
+      <tbody>
+        <tr><td>Weapon - Crusader</td><td>About 500g on the Auction House, or a 0.24% drop from one type of enemy</td></tr>
+        <tr><td>Chest - Greater Stats</td><td>About 340g on the Auction House, or a very rare world drop</td></tr>
+        <tr><td>Bracer - Superior Strength</td><td>About 130g on the Auction House, or a 0.7% drop</td></tr>
+        <tr><td>Bracer - Healing Power</td><td>Revered with the Argent Dawn</td></tr>
+        <tr><td>Gloves - Superior Strength</td><td>240 Merchant's Favor</td></tr>
+      </tbody>
+    </table>
+    <p>That's for one recipe each, on top of the materials it takes to level Enchanting to 300.</p>
+    <h3>How much should I tip?</h3>
+    <p>There's no fixed amount. Give what feels fair for you. People usually tip a little for a simple leveling enchant, and more for a high-end one with a rare recipe, or when the enchanter travels to you.</p>
+    <p>Just started and low on gold? Say so. A small tip and a thank you are fine.</p>
+    <p class="note">Auction House prices are from 23 December and change all the time. Drop rates are from Wowhead.</p>
+  </div>
+</dialog>
 <noscript><p class="wrap">This page needs JavaScript to show the enchants.</p></noscript>
 <script src="data.js"></script>
 <script src="app.js"></script>
