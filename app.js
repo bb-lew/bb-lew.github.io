@@ -71,7 +71,7 @@ function render() {
 function renderList() {
   const words = view.spec ? [] : view.q.toLowerCase().split(/\s+/).filter(Boolean);
   const l = view.list.filter(([e]) => { const t = `${full(e)} ${e.stats} ${SLOTS.find(s => s[0] === e.slot)[1]}`.toLowerCase(); return words.every(w => t.includes(w)); });
-  $('list').innerHTML = SLOTS.map(([k, label]) => { const h = l.filter(([e]) => e.slot === k); return h.length ? `<section class="slot"><h3>${label}</h3><ul>${h.map(([e, r]) => row(e, r)).join('')}</ul></section>` : ''; }).join('') || '<p class="empty">No enchants match. Try fewer words or another filter.</p>';
+  $('list').innerHTML = SLOTS.map(([k, label]) => { const h = l.filter(([e]) => e.slot === k); return h.length ? `<section class="slot"><header><h3>${label}</h3><span>${view.spec ? `${h.filter(([e]) => e.have).length} of ${h.length} available` : `${h.length} enchant${h.length > 1 ? 's' : ''}`}</span></header><ul>${h.map(([e, r]) => row(e, r)).join('')}</ul></section>` : ''; }).join('') || '<p class="empty">No enchants match. Try fewer words or another filter.</p>';
 }
 
 function totals() {
