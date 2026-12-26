@@ -2,7 +2,7 @@
 const S = window.SHOP, C = S.config, $ = id => document.getElementById(id);
 const E = Object.fromEntries(S.enchants.map(e => [e.id, e]));
 const CLASSES = {warrior:['Warrior','light-dark(#8a5a2b,#C69B6D)'],paladin:['Paladin','light-dark(#b5316d,#F48CBA)'],hunter:['Hunter','light-dark(#47730f,#AAD372)'],rogue:['Rogue','light-dark(#756200,#FFF468)'],priest:['Priest','light-dark(#555555,#F0F0F0)'],shaman:['Shaman','light-dark(#0f62c4,#4DA3FF)'],mage:['Mage','light-dark(#0a6d8a,#3FC7EB)'],warlock:['Warlock','light-dark(#5656c9,#A3A4FF)'],druid:['Druid','light-dark(#ad4d00,#FF9238)']};
-const SLOTS = [['Weapon','Weapon'],['2H Weapon','Two-handed weapon'],['Off-Hand','Off-hand'],['Shield','Shield'],['Necklace','Neck'],['Cloak','Cloak'],['Chest','Chest'],['Bracer','Bracers'],['Gloves','Gloves'],['Boots','Boots']];
+const SLOTS = [['Weapon','Weapon','🗡️'],['2H Weapon','Two-handed weapon','⚔️'],['Off-Hand','Off-hand','📖'],['Shield','Shield','🛡️'],['Necklace','Neck','📿'],['Cloak','Cloak','🧥'],['Chest','Chest','👕'],['Bracer','Bracers','💪'],['Gloves','Gloves','🧤'],['Boots','Boots','🥾']];
 const TAG = {P:'Best pick',A:'Alternative',L:'Leveling'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap = s => s.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
@@ -71,7 +71,7 @@ function render() {
 function renderList() {
   const words = view.spec ? [] : view.q.toLowerCase().split(/\s+/).filter(Boolean);
   const l = view.list.filter(([e]) => { const t = `${full(e)} ${e.stats} ${SLOTS.find(s => s[0] === e.slot)[1]}`.toLowerCase(); return words.every(w => t.includes(w)); });
-  $('list').innerHTML = SLOTS.map(([k, label]) => { const h = l.filter(([e]) => e.slot === k); return h.length ? `<section class="slot"><header><h3>${label}</h3><span>${view.spec ? `${h.filter(([e]) => e.have).length} of ${h.length} available` : `${h.length} enchant${h.length > 1 ? 's' : ''}`}</span></header><ul>${h.map(([e, r]) => row(e, r)).join('')}</ul></section>` : ''; }).join('') || '<p class="empty">No enchants match. Try fewer words or another filter.</p>';
+  $('list').innerHTML = SLOTS.map(([k, label, icon]) => { const h = l.filter(([e]) => e.slot === k); return h.length ? `<section class="slot"><header><h3><span class="ico" aria-hidden="true">${icon}</span>${label}</h3><span>${view.spec ? `${h.filter(([e]) => e.have).length}${view.avail ? '' : ` of ${h.length}`} available` : `${h.length} enchant${h.length > 1 ? 's' : ''}`}</span></header><ul>${h.map(([e, r]) => row(e, r)).join('')}</ul></section>` : ''; }).join('') || '<p class="empty">No enchants match. Try fewer words or another filter.</p>';
 }
 
 function totals() {
