@@ -1,5 +1,5 @@
 (() => {
-const S = window.SHOP, C = S.config, $ = id => document.getElementById(id);
+const S = window.SHOP, P = window.PRICES, C = S.config, $ = id => document.getElementById(id);
 const E = Object.fromEntries(S.enchants.map(e => [e.id, e]));
 const CLASSES = {warrior:['Warrior','light-dark(#8a5a2b,#C69B6D)'],paladin:['Paladin','light-dark(#b5316d,#F48CBA)'],hunter:['Hunter','light-dark(#47730f,#AAD372)'],rogue:['Rogue','light-dark(#756200,#FFF468)'],priest:['Priest','light-dark(#555555,#F0F0F0)'],shaman:['Shaman','light-dark(#0f62c4,#4DA3FF)'],mage:['Mage','light-dark(#0a6d8a,#3FC7EB)'],warlock:['Warlock','light-dark(#5656c9,#A3A4FF)'],druid:['Druid','light-dark(#ad4d00,#FF9238)']};
 const SLOTS = [['Weapon','Weapon','🗡️'],['2H Weapon','Two-handed weapon','⚔️'],['Off-Hand','Off-hand','📖'],['Shield','Shield','🛡️'],['Necklace','Neck','📿'],['Cloak','Cloak','🧥'],['Chest','Chest','👕'],['Bracer','Bracers','💪'],['Gloves','Gloves','🧤'],['Boots','Boots','🥾']];
@@ -145,7 +145,8 @@ const tips = $('tips');
 $('tipopen').addEventListener('click', () => tips.showModal());
 tips.addEventListener('click', ev => { if (ev.target === tips || ev.target.closest('[data-close]')) tips.close(); });
 $('title').textContent = `${C.name}'s enchants`;
+for (const id in S.mats) S.mats[id].price = P.items[id] ?? null;
 $('lede').textContent = `Pick your class to see the recommended enchants I can do, add what you want, and get a shopping list with material prices. WoW Forever, ${C.region} ${C.realm}, ${C.faction}.`;
-$('foot').innerHTML = `<p>Enchants last updated ${date(S.updated * 1000)}. Material prices are the lowest Auction House buyouts on ${date(S.pricesAt * 1000, true)}, from TradeSkillMaster. They change all the time, so treat them as an indication.</p><p>Recommendations come from Wowhead's WoW Forever class guides, read on ${date(S.guidesRead)}. This is a player's own page. It isn't affiliated with Blizzard, Wowhead or TradeSkillMaster.</p>`;
+$('foot').innerHTML = `<p>Enchants last updated ${date(S.updated * 1000)}. Material prices are the lowest Auction House buyouts on ${date(P.at * 1000, true)}. <a href="https://tradeskillmaster.com">Pricing data from TradeSkillMaster</a>. They change all the time, so treat them as an indication.</p><p>Recommendations come from Wowhead's WoW Forever class guides, read on ${date(S.guidesRead)}. This is a player's own page. It isn't affiliated with Blizzard, Wowhead or TradeSkillMaster.</p>`;
 readHash(); render(); renderCart();
 })();
