@@ -1,6 +1,6 @@
 """Write prices.js from TradeSkillMaster's public price file (https://tradeskillmaster.com/public-data).
 
-Only the enchanting materials on this site are kept. The file is only downloaded when it has changed.
+Only the enchanting materials and the armor kits and such on this site are kept. The file is only downloaded when it has changed.
 """
 import csv, datetime, io, json, sys, urllib.error, urllib.request
 from pathlib import Path
@@ -15,10 +15,12 @@ def load(name, var):
 
 
 def main():
-    mats = load("data.js", "SHOP")["mats"]
+    shop = load("data.js", "SHOP")
+    mats = shop["mats"]
+    wanted = mats | {i: m for i, m in shop.get("items", {}).items() if m.get("sold")}
     old = load("prices.js", "PRICES") if (SITE / "prices.js").exists() else {"items": {}}
     req = urllib.request.Request(URL, headers={"User-Agent": "enchant-shop-prices/1.0"})
-    if old.get("modified") and set(old["items"]) == set(mats):  # same materials: only fetch a newer file
+    if old.get("modified") and set(old["items"]) == set(wanted):  # same items: only fetch a newer file
         req.add_header("If-Modified-Since", old["modified"])
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -30,10 +32,10 @@ def main():
         raise
     rows = {row["itemId"]: row for row in csv.DictReader(io.StringIO(body))}
     items, found = {}, 0
-    for i, m in mats.items():
+    for i, m in wanted.items():
         row = rows.get(i)
         price = (int(row["minBuyout"] or 0) or int(row["marketValue"] or 0)) if row else 0
-        found += bool(price)
+        found += bool(price) and i in mats
         price = price or old["items"].get(i)  # nobody is selling it right now: keep the last price
         options = [p for p in (price, m.get("vendor")) if p]
         items[i] = min(options) if options else None

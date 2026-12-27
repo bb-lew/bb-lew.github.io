@@ -2,7 +2,7 @@
 const S = window.SHOP, P = window.PRICES, C = S.config, $ = id => document.getElementById(id);
 const E = Object.fromEntries(S.enchants.map(e => [e.id, e]));
 const CLASSES = {warrior:['Warrior','light-dark(#8a5a2b,#C69B6D)'],paladin:['Paladin','light-dark(#b5316d,#F48CBA)'],hunter:['Hunter','light-dark(#47730f,#AAD372)'],rogue:['Rogue','light-dark(#756200,#FFF468)'],priest:['Priest','light-dark(#555555,#F0F0F0)'],shaman:['Shaman','light-dark(#0f62c4,#4DA3FF)'],mage:['Mage','light-dark(#0a6d8a,#3FC7EB)'],warlock:['Warlock','light-dark(#5656c9,#A3A4FF)'],druid:['Druid','light-dark(#ad4d00,#FF9238)']};
-const SLOTS = [['Weapon','Weapon','🗡️'],['2H Weapon','Two-handed weapon','⚔️'],['Off-Hand','Off-hand','📖'],['Shield','Shield','🛡️'],['Necklace','Neck','📿'],['Cloak','Cloak','🧥'],['Chest','Chest','👕'],['Bracer','Bracers','💪'],['Gloves','Gloves','🧤'],['Boots','Boots','🥾']];
+const SLOTS = [['Head','Head','🪖'],['Weapon','Weapon','🗡️'],['2H Weapon','Two-handed weapon','⚔️'],['Off-Hand','Off-hand','📖'],['Shield','Shield','🛡️'],['Ranged','Ranged weapon','🏹'],['Necklace','Neck','📿'],['Shoulders','Shoulders','🎽'],['Cloak','Cloak','🧥'],['Chest','Chest','👕'],['Bracer','Bracers','💪'],['Gloves','Gloves','🧤'],['Legs','Legs','👖'],['Boots','Boots','🥾'],['Kit','Chest, gloves, legs or boots','🧵']];
 const TAG = {P:'Best pick',A:'Alternative',L:'Leveling'};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap = s => s.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
@@ -12,7 +12,7 @@ const full = e => `${e.slot} - ${e.name}`;
 const SPECS = Object.keys(S.specs).map(key => {
   const [cls, spec, role] = key.split('/'), feral = spec === 'feral';
   return {key, cls, slug: feral ? `feral-${role}` : spec, label: cap(spec) + (feral ? (role === 'tank' ? ' (tank)' : ' (DPS)') : ''),
-    picks: S.specs[key], url: `https://www.wowhead.com/forever/guide/classes/${cls}/${spec}/enchants-consumables-pve-${role}`};
+    picks: S.specs[key].map(([slot, role, id, use]) => { const own = typeof id === 'number'; return {e: own ? E[id] : S.items[id.slice(1)], id: own ? id : id.slice(1), own, slot: own ? E[id].slot : slot, role, use}; }), url: `https://www.wowhead.com/forever/guide/classes/${cls}/${spec}/enchants-consumables-pve-${role}`};
 });
 
 function money(c) {
@@ -40,9 +40,17 @@ function readHash() {
   view.spec = view.cls ? (SPECS.find(s => s.cls === cls && s.slug === slug) || SPECS.find(s => s.cls === cls)) : null;
 }
 
-function row(e, role) {
+// something from the guide that isn't an enchant: an armor kit, a quest reward...
+function other({e, id, role, use}) {
+  const price = e.sold ? P.items[id] : null;
+  return `<li class="e other"><div><span class="n"><a href="https://www.wowhead.com/forever/item=${id}" target="_blank" rel="noopener">${esc(e.name)}</a></span>${tag(role, use)}<div class="s">${esc(e.stats)}</div></div>${price ? `<div class="p">${money(price)}<small>on the Auction House</small></div>` : '<div></div>'}<div class="na">Not an enchant<small>${esc(e.by)}</small></div></li>`;
+}
+const tag = (role, use) => (role ? `<span class="tag ${role}">${TAG[role]}</span>` : '') + (use ? `<span class="use">${esc(use)}</span>` : '');
+function row(p) {
+  if (!p.own) return other(p);
+  const {e, role, use} = p;
   const wh = `https://www.wowhead.com/forever/spell=${e.id}`;
-  const name = `<div><span class="n"><a href="${wh}" target="_blank" rel="noopener">${esc(e.name)}</a></span>${role ? `<span class="tag ${role}">${TAG[role]}</span>` : ''}<div class="s">${esc(e.stats)}</div></div>`;
+  const name = `<div><span class="n"><a href="${wh}" target="_blank" rel="noopener">${esc(e.name)}</a></span>${tag(role, use)}<div class="s">${esc(e.stats)}</div></div>`;
   if (!e.have) return `<li class="e no">${name}<div class="na">Not available yet</div></li>`;
   const c = cost(e.mats), on = !!cart[e.id];
   return `<li class="e">${name}<div class="p">${money(c.sum)}<small>${c.bop.length ? '+ special material' : 'materials'}</small></div><button class="add" type="button" data-add="${e.id}" aria-pressed="${on}" aria-label="${on ? 'Remove' : 'Add'} ${esc(full(e))}">${on ? 'Added' : 'Add'}</button></li>`;
@@ -56,22 +64,22 @@ function render() {
   const sp = view.spec, rank = {P:0, A:1, L:2};
   let head, list;
   if (sp) {
-    const main = Object.entries(sp.picks).filter(([, r]) => r !== 'L'), got = main.filter(([id]) => E[id].have).length;
-    head = `<div class="rh"><h2>${esc(sp.label.replace(/ \(.*/, ''))} ${CLASSES[sp.cls][0]}${/\((.*)\)/.test(sp.label) ? ' ' + sp.label.match(/\(.*\)/)[0] : ''}</h2><p>${esc(C.name)} can do <b>${got} of the ${main.length}</b> enchants recommended in <a href="${sp.url}" target="_blank" rel="noopener">Wowhead's guide</a>.</p></div>
-    <div class="opts"><label><input type="checkbox" data-opt="avail" ${view.avail ? 'checked' : ''}> Only show available</label>${Object.values(sp.picks).includes('L') ? `<label><input type="checkbox" data-opt="level" ${view.level ? 'checked' : ''}> Show leveling enchants</label>` : ''}</div>`;
-    list = Object.entries(sp.picks).filter(([id, r]) => (view.level || r !== 'L') && (!view.avail || E[id].have)).map(([id, r]) => [E[id], r]).sort((a, b) => rank[a[1]] - rank[b[1]] || b[0].have - a[0].have);
+    const main = sp.picks.filter(p => p.own && p.role !== 'L'), got = main.filter(p => p.e.have).length, rest = sp.picks.some(p => !p.own && p.role === 'P');
+    head = `<div class="rh"><h2>${esc(sp.label.replace(/ \(.*/, ''))} ${CLASSES[sp.cls][0]}${/\((.*)\)/.test(sp.label) ? ' ' + sp.label.match(/\(.*\)/)[0] : ''}</h2><p>${esc(C.name)} can do <b>${got} of the ${main.length}</b> enchants recommended in <a href="${sp.url}" target="_blank" rel="noopener">Wowhead's guide</a>.${rest ? ' For some slots the guide prefers an armor kit or a quest reward over an enchant. Those are listed too, but you get them elsewhere.' : ''} An item can only hold one of these at a time.</p></div>
+    <div class="opts"><label><input type="checkbox" data-opt="avail" ${view.avail ? 'checked' : ''}> Only show what ${esc(C.name)} can do</label>${sp.picks.some(p => p.role === 'L') ? `<label><input type="checkbox" data-opt="level" ${view.level ? 'checked' : ''}> Show leveling options</label>` : ''}</div>`;
+    list = sp.picks.filter(p => (view.level || p.role !== 'L') && (!view.avail || p.e.have)).sort((a, b) => rank[a.role] - rank[b.role]); // otherwise in the guide's own order
   } else {
     const all = S.enchants.filter(e => e.have);
     head = `<div class="rh"><h2>All enchants</h2><p>Everything ${esc(C.name)} can do right now: ${all.length} enchants.</p></div><div class="opts"><input type="search" id="q" placeholder="Search, e.g. agility" aria-label="Search enchants" value="${esc(view.q)}"></div>`;
-    list = all.sort((a, b) => b.skill - a.skill).map(e => [e, '']);
+    list = all.sort((a, b) => b.skill - a.skill).map(e => ({e, own: true, slot: e.slot}));
   }
   $('results').innerHTML = head + '<div id="list"></div>';
   view.list = list; renderList();
 }
 function renderList() {
   const words = view.spec ? [] : view.q.toLowerCase().split(/\s+/).filter(Boolean);
-  const l = view.list.filter(([e]) => { const t = `${full(e)} ${e.stats} ${SLOTS.find(s => s[0] === e.slot)[1]}`.toLowerCase(); return words.every(w => t.includes(w)); });
-  $('list').innerHTML = SLOTS.map(([k, label, icon]) => { const h = l.filter(([e]) => e.slot === k); return h.length ? `<section class="slot"><header><h3><span class="ico" aria-hidden="true">${icon}</span>${label}</h3><span>${view.spec ? `${h.filter(([e]) => e.have).length}${view.avail ? '' : ` of ${h.length}`} available` : `${h.length} enchant${h.length > 1 ? 's' : ''}`}</span></header><ul>${h.map(([e, r]) => row(e, r)).join('')}</ul></section>` : ''; }).join('') || '<p class="empty">No enchants match. Try fewer words or another filter.</p>';
+  const l = view.spec ? view.list : view.list.filter(({e}) => { const t = `${full(e)} ${e.stats} ${SLOTS.find(s => s[0] === e.slot)[1]}`.toLowerCase(); return words.every(w => t.includes(w)); });
+  $('list').innerHTML = SLOTS.map(([k, label, icon]) => { const h = l.filter(p => p.slot === k), own = h.filter(p => p.own); return h.length ? `<section class="slot"><header><h3><span class="ico" aria-hidden="true">${icon}</span>${label}</h3><span>${view.spec ? own.length ? `${own.filter(p => p.e.have).length}${view.avail ? '' : ` of ${own.length}`} enchant${own.length > 1 ? 's' : ''} available` : 'No enchants' : `${h.length} enchant${h.length > 1 ? 's' : ''}`}</span></header><ul>${h.map(row).join('')}</ul></section>` : ''; }).join('') || '<p class="empty">No enchants match. Try fewer words or another filter.</p>';
 }
 
 function totals() {
