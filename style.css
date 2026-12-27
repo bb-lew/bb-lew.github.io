@@ -18,6 +18,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0;text-wrap:balance}
 #theme:hover{border-color:var(--ink)}
 .top h1{font-size:clamp(32px,5vw,48px)}
 .top p{margin:10px 0 0;color:var(--mute);max-width:62ch}
+.top .intro{color:var(--ink);font-size:18px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:36px;align-items:start;padding-block:28px 60px}
 h2{font-size:24px}
 .classes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
