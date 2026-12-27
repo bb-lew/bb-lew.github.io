@@ -97,9 +97,9 @@ function renderCart() {
   <div class="total"><span>Materials total</span><b>about ${money(t.sum)}</b></div>
   <p class="note">${esc(C.feeNote)}</p>
   ${t.bop.length ? `<p class="warn"><b>${esc(t.bop.join(', '))}</b> can't be bought or traded. ${esc(C.name)} has to have it, so ask before you buy the rest.</p>` : ''}
-  <h3>Message for ${esc(C.name)}</h3>${msgs.map(m => `<p class="msg">${esc(m)}</p>`).join('')}
-  <div class="acts">${msgs.map((m, i) => `<button type="button" class="main" data-copy="msg${i}">Copy message${msgs.length > 1 ? ` ${i + 1} of ${msgs.length}` : ''}</button>`).join('')}
-  <p class="note" style="margin:0">Paste ${msgs.length > 1 ? 'each message' : 'it'} into your game chat and press Enter.</p>
+  <h3>Confirm your order</h3><p class="note">Copy the message and paste it into your game chat. That puts your order on ${esc(C.name)}'s list.</p>${msgs.map(m => `<p class="msg">${esc(m)}</p>`).join('')}
+  <div class="acts">${msgs.map((m, i) => `<button type="button" class="main" data-copy="msg${i}">Confirm order${msgs.length > 1 ? `: copy message ${i + 1} of ${msgs.length}` : ''}</button>`).join('')}
+  <p class="note" style="margin:0">${msgs.length > 1 ? 'Paste each message in order, and press Enter after each one' : 'Then paste it into your game chat and press Enter'}. Please don't change the text. If the game says ${esc(C.name)} isn't online, try again later.</p>
   <button type="button" data-copy="list">Copy materials list</button><button type="button" data-copy="auc">Copy for Auctionator</button>
   <p class="note" style="margin:0">Auctionator: open its Shopping tab, choose Import and paste.</p>
   <button type="button" class="clear" data-clear>Clear list</button></div>`;
@@ -117,7 +117,7 @@ async function copy(btn) {
   try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
     const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (e) {} a.remove();
   }
-  btn.textContent = ok ? 'Copied' : 'Copy failed: select the text by hand'; setTimeout(() => { btn.textContent = old; }, 1600);
+  btn.textContent = ok ? (btn.dataset.copy.startsWith('msg') ? 'Copied: now paste it in game' : 'Copied') : 'Copy failed: select the text by hand'; setTimeout(() => { btn.textContent = old; }, 2500);
 }
 function changed() { save(); renderCart(); }
 
