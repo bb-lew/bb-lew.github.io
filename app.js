@@ -106,6 +106,7 @@ function renderCart() {
 }
 function copyText(kind) {
   const need = Object.entries(totals().need).map(([id, n]) => ({...S.mats[id], n}));
+  if (kind === 'hi') return $('hi').textContent;
   if (kind.startsWith('msg')) return whisper()[+kind.slice(3)];
   if (kind === 'auc') return [`${C.name} enchants`, ...need.filter(m => m.price != null).map(m => [`"${m.name}"`, ...Array(10).fill(''), '#', '', m.n].join(';'))].join('^');
   return need.map(m => `${m.n}x ${m.name}`).join('\n');
@@ -141,6 +142,7 @@ const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : dark.m
 const themeLabel = () => { $('theme').textContent = isDark() ? 'Light mode' : 'Dark mode'; };
 $('theme').addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('enchant-shop-theme', root.dataset.theme); } catch (e) {} themeLabel(); });
 dark.addEventListener('change', themeLabel); themeLabel();
+document.querySelector('.contact [data-copy]').addEventListener('click', ev => copy(ev.currentTarget));
 const tips = $('tips');
 $('tipopen').addEventListener('click', () => tips.showModal());
 tips.addEventListener('click', ev => { if (ev.target === tips || ev.target.closest('[data-close]')) tips.close(); });
