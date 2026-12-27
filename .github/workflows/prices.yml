@@ -13,9 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python3 .github/update_prices.py
+      - run: python3 .github/stamp.py
       - name: Publish if changed
         run: |
-          git add prices.js
+          git add prices.js index.html
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
