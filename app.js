@@ -80,9 +80,9 @@ function totals() {
   return {need, ...cost(need)};
 }
 function whisper() {
-  const names = Object.entries(cart).map(([id, n]) => (n > 1 ? n + 'x ' : '') + full(E[id])), out = [];
-  let line = 'Hi! I would like: ';
-  names.forEach((n, i) => { const add = n + (i < names.length - 1 ? ', ' : ''); if ((line + add).length > 250) { out.push(line.trim()); line = 'Also: '; } line += add; });
+  const names = Object.entries(cart).map(([id, n]) => (n > 1 ? n + 'x ' : '') + full(E[id])), out = [], to = `/w ${C.name} `;
+  let line = to + 'Hi! I would like: ';
+  names.forEach((n, i) => { const add = n + (i < names.length - 1 ? ', ' : ''); if ((line + add).length > 250) { out.push(line.trim()); line = to + 'Also: '; } line += add; });
   return [...out, line.trim()];
 }
 function renderCart() {
@@ -99,7 +99,7 @@ function renderCart() {
   ${t.bop.length ? `<p class="warn"><b>${esc(t.bop.join(', '))}</b> can't be bought or traded. ${esc(C.name)} has to have it, so ask before you buy the rest.</p>` : ''}
   <h3>Message for ${esc(C.name)}</h3>${msgs.map(m => `<p class="msg">${esc(m)}</p>`).join('')}
   <div class="acts">${msgs.map((m, i) => `<button type="button" class="main" data-copy="msg${i}">Copy message${msgs.length > 1 ? ` ${i + 1} of ${msgs.length}` : ''}</button>`).join('')}
-  <p class="note" style="margin:0">In game, click ${esc(C.name)}'s name in chat to whisper, then paste.</p>
+  <p class="note" style="margin:0">Paste ${msgs.length > 1 ? 'each message' : 'it'} into your game chat and press Enter.</p>
   <button type="button" data-copy="list">Copy materials list</button><button type="button" data-copy="auc">Copy for Auctionator</button>
   <p class="note" style="margin:0">Auctionator: open its Shopping tab, choose Import and paste.</p>
   <button type="button" class="clear" data-clear>Clear list</button></div>`;
